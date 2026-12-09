@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE VELVET | Restaurant Service Management</title>
+<style>
+:root{--wine:#641b2b;--wine2:#842c40;--gold:#b08a4b;--cream:#f7f1e9;--ink:#292326;--muted:#81777a;--line:#eadfd5;--green:#34765a;--red:#b44c4c;--amber:#b27a2e}
+*{box-sizing:border-box}body{margin:0;background:#f5f2ef;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(110deg,#42121e,#702538);color:white;padding:24px 4%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}
+.brand{font-family:Georgia,serif;letter-spacing:4px;font-size:25px}.brand small{display:block;font:10px Arial;letter-spacing:3px;color:#e8d3b2;margin-top:6px}
+.header-right{font-size:12px;color:#f0e5da;text-align:right}.header-right strong{display:block;font-size:14px;color:#fff}
+.wrap{max-width:1450px;margin:26px auto;padding:0 22px}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+h1{font:normal 30px Georgia,serif;color:var(--wine);margin:0 0 6px}.sub{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;background:#efe4d6;color:var(--wine);padding:8px 12px;border-radius:30px;font-size:12px;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:17px 18px;box-shadow:0 4px 16px #32121a08}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--wine);font:28px Georgia,serif;margin:8px 0 3px}.stat small{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tab{border:1px solid var(--line);background:white;color:var(--wine);padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:13px}
+.tab.active{background:var(--wine);color:white;border-color:var(--wine)}
+.panel{display:none}.panel.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+h2{font:normal 23px Georgia,serif;color:var(--wine);margin:0}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.table-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px}
+.table-card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;cursor:pointer;min-height:126px;transition:.15s;box-shadow:0 3px 10px #2b141408}
+.table-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2b141414}
+.table-card.occupied{border-left:5px solid var(--red)}.table-card.free{border-left:5px solid var(--green)}
+.table-top{display:flex;justify-content:space-between;align-items:center}.table-no{font:22px Georgia,serif;color:var(--wine)}
+.status{font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:bold}.status.free{color:var(--green)}.status.occupied{color:var(--red)}
+.table-meta{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.55}
+.btn{background:var(--wine);color:white;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:bold;font-size:12px}.btn:hover{background:var(--wine2)}
+.btn.secondary{background:white;color:var(--wine);border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#241a16}
+.btn.danger{background:#a33d3d}.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px}th{background:#fbf7f2;color:var(--wine);font-size:11px;text-transform:uppercase;letter-spacing:.6px}tr:last-child td{border-bottom:0}
+.tag{padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold;background:#f2eee9;color:#5b5153}.tag.on{background:#e4f0e8;color:#276447}.tag.off{background:#f7e7e5;color:#9c3838}
+.staff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.staff{background:white;border:1px solid var(--line);border-radius:11px;padding:15px}.staff strong{display:block;color:var(--wine);margin-bottom:5px}.staff small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:16px 0}
+.barrow{display:grid;grid-template-columns:120px 1fr 35px;align-items:center;gap:10px;margin:13px 0;font-size:12px}.bar{height:10px;background:#eee7e1;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:20px}
+.modal-back{position:fixed;inset:0;background:#1d1016a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}
+.modal{background:white;border-radius:15px;padding:22px;width:min(100%,520px);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0004}
+.modal h2{margin-bottom:14px}.formrow{margin:12px 0}.formrow label{display:block;font-size:12px;font-weight:bold;color:var(--wine);margin-bottom:6px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;font:14px Arial;color:var(--ink)}
+.order-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.order-chip{background:#f6efe8;padding:7px 9px;border-radius:7px;font-size:12px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+footer{text-align:center;color:#9b8b83;padding:25px;font-size:11px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.table-grid{grid-template-columns:repeat(3,1fr)}.staff-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:0 13px}.table-grid{grid-template-columns:repeat(2,1fr)}.staff-grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:24px}.brand{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">THE VELVET<small>RESTAURANT SERVICE MANAGEMENT</small></div>
+  <div class="header-right"><strong>Service Control Panel</strong><span id="today"></span> · Istanbul, Türkiye</div>
+</header>
+<main class="wrap">
+  <div class="topline">
+    <div><h1>Restaurant Operations</h1><div class="sub">Manage tables, orders and the service team from one place.</div></div>
+    <span class="pill">25 TABLES · 100 SEATS · 15 EMPLOYEES</span>
+  </div>
+  <section class="stats">
+    <div class="stat"><span>Occupied Tables</span><strong id="occupiedCount">0</strong><small>Currently in service</small></div>
+    <div class="stat"><span>Available Tables</span><strong id="availableCount">25</strong><small>Ready for guests</small></div>
+    <div class="stat"><span>Guests Currently Seated</span><strong id="guestCount">0</strong><small>Live table count</small></div>
+    <div class="stat"><span>Completed Table Turns</span><strong id="turnCount">0</strong><small>Since this browser session began</small></div>
+  </section>
+  <nav class="tabs">
+    <button class="tab active" data-tab="floor">Service Area</button>
+    <button class="tab" data-tab="orders">Orders</button>
+    <button class="tab" data-tab="staff">Service Employees</button>
+    <button class="tab" data-tab="statistics">Statistics</button>
+  </nav>
+
+  <section class="panel active" id="floor">
+    <div class="section-head"><h2>Table Plan</h2><div class="legend"><span><i class="dot" style="background:#34765a"></i>Available</span><span><i class="dot" style="background:#b44c4c"></i>Occupied</span></div></div>
+    <div class="toolbar" style="margin-bottom:14px"><button class="btn secondary" id="resetDemo">Reset demo data</button><span class="sub" style="align-self:center">Select a table to seat guests, take an order or close the table.</span></div>
+    <div class="table-grid" id="tableGrid"></div>
+  </section>
+
+  <section class="panel" id="orders">
+    <div class="section-head"><h2>Current Orders</h2><span class="pill" id="orderSummary">0 active orders</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Table</th><th>Guests</th><th>Order</th><th>Service Employee</th><th>Opened</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+    <p class="note">Orders entered here are sample service records for the class project. Closing a table completes its current service turn.</p>
+  </section>
+
+  <section class="panel" id="staff">
+    <div class="section-head"><h2>Service Area Employees</h2><span class="pill">5 service staff + 1 host</span></div>
+    <div class="staff-grid" id="staffGrid"></div>
+    <p class="note">The restaurant team has 15 employees in total. This panel lists the six front-of-house team members assigned to guest service in this demo.</p>
+  </section>
+
+  <section class="panel" id="statistics">
+    <div class="section-head"><h2>Table Turnover Statistics</h2><span class="pill">Live demo data</span></div>
+    <div class="stats">
+      <div class="stat"><span>Average Occupancy Time</span><strong id="avgTime">0 min</strong><small>For completed table turns</small></div>
+      <div class="stat"><span>Table Turnover</span><strong id="turnRate">0.0</strong><small>Completed turns per table</small></div>
+      <div class="stat"><span>Seat Occupancy</span><strong id="seatRate">0%</strong><small>Current guests / 100 seats</small></div>
+      <div class="stat"><span>Daily Guest Target</span><strong>150</strong><small>Estimated project target</small></div>
+    </div>
+    <h2 style="font-size:19px;margin:20px 0 12px">Completed Turns by Service Employee</h2>
+    <div id="employeeBars"></div>
+    <p class="note">Statistics update automatically when a table is opened and closed. Data is saved in this browser using local storage; it is not shared between devices.</p>
+  </section>
+</main>
+<footer>THE VELVET · WHERE ELEGANCE NEVER FADES · Restaurant Service Management Demo</footer>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <h2 id="modalTitle">Table details</h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+<script>
+const staff = [
+ {name:"Aylin Demir",role:"Service Staff",shift:"10:00 – 18:00"},
+ {name:"Mert Kaya",role:"Service Staff",shift:"12:00 – 20:00"},
+ {name:"Selin Arslan",role:"Service Staff",shift:"14:00 – 22:00"},
+ {name:"Can Yılmaz",role:"Service Staff",shift:"16:00 – 00:00"},
+ {name:"Ece Şahin",role:"Service Staff",shift:"10:00 – 18:00"},
+ {name:"Deniz Aksoy",role:"Host / Receptionist",shift:"12:00 – 20:00"}
+];
+const menu = ["İçli Köfte","Beef Carpaccio","Smoked Eggplant & Burrata","Hünkar Beğendi","Ottoman Beef Tenderloin","Velvet Lamb Shank","Truffle Mushroom Risotto","Baklava","Künefe","San Sebastian"];
+const STORAGE_KEY="theVelvetServiceDemoV1";
+let state=loadState(), selectedTable=null;
+function freshState(){return {tables:Array.from({length:25},(_,i)=>({id:i+1,occupied:false,guests:0,employee:"",orders:[],openedAt:null})),completed:[],turns:0};}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(s&&s.tables&&s.tables.length===25)return s;}catch(e){}return freshState();}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function fmtTime(ts){return ts?new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"—";}
+function elapsed(ts){return ts?Math.max(0,Math.floor((Date.now()-ts)/60000)):0;}
+function render(){
+ const occupied=state.tables.filter(t=>t.occupied),guests=occupied.reduce((a,t)=>a+t.guests,0);
+ document.getElementById("occupiedCount").textContent=occupied.length;
+ document.getElementById("availableCount").textContent=25-occupied.length;
+ document.getElementById("guestCount").textContent=guests;
+ document.getElementById("turnCount").textContent=state.turns;
+ document.getElementById("seatRate").textContent=Math.round(guests/100*100)+"%";
+ document.getElementById("turnRate").textContent=(state.turns/25).toFixed(1);
+ const avg=state.completed.length?Math.round(state.completed.reduce((a,x)=>a+x.minutes,0)/state.completed.length):0;
+ document.getElementById("avgTime").textContent=avg+" min";
+ const grid=document.getElementById("tableGrid");
+ grid.innerHTML=state.tables.map(t=>`<button class="table-card ${t.occupied?'occupied':'free'}" data-table="${t.id}">
+ <div class="table-top"><span class="table-no">T${String(t.id).padStart(2,'0')}</span><span class="status ${t.occupied?'occupied':'free'}">${t.occupied?'Occupied':'Available'}</span></div>
+ <div class="table-meta">${t.occupied?`${t.guests} guest(s) · ${elapsed(t.openedAt)} min<br>${escapeHtml(t.employee)}`:'4 seats · Ready for guests'}${t.occupied&&t.orders.length?`<br>${t.orders.length} order item(s)`:''}</div></button>`).join("");
+ grid.querySelectorAll("[data-table]").forEach(b=>b.addEventListener("click",()=>openTable(Number(b.dataset.table))));
+ renderOrders();renderStaff();renderBars();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderOrders(){
+ const active=state.tables.filter(t=>t.occupied);
+ document.getElementById("orderSummary").textContent=active.length+" active orders";
+ const body=document.getElementById("orderRows");
+ body.innerHTML=active.length?active.map(t=>`<tr><td><b>Table ${t.id}</b></td><td>${t.guests}</td><td>${t.orders.length?t.orders.map(escapeHtml).join(", "):"No items added"}</td><td>${escapeHtml(t.employee)}</td><td>${fmtTime(t.openedAt)}</td><td><span class="tag on">In service</span></td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:#81777a">There are no active orders.</td></tr>`;
+}
+function renderStaff(){
+ document.getElementById("staffGrid").innerHTML=staff.map((s,i)=>{const active=state.tables.filter(t=>t.occupied&&t.employee===s.name).length;return `<div class="staff"><strong>${escapeHtml(s.name)}</strong><small>${s.role} · ${s.shift}</small><p style="margin:12px 0 0;font-size:12px"><span class="tag ${active?'on':'off'}">${active} active table(s)</span></p></div>`}).join("");
+}
+function renderBars(){
+ const el=document.getElementById("employeeBars");
+ const max=Math.max(1,...staff.map(s=>state.completed.filter(t=>t.employee===s.name).length));
+ el.innerHTML=staff.map(s=>{const n=state.completed.filter(t=>t.employee===s.name).length;return `<div class="barrow"><span>${escapeHtml(s.name.split(" ")[0])}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`}).join("");
+}
+function showModal(title,body,actions){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalBody").innerHTML=body;
+ const a=document.getElementById("modalActions");a.innerHTML="";
+ actions.forEach(x=>{const b=document.createElement("button");b.className="btn "+(x.className||"");b.textContent=x.label;b.onclick=x.action;a.appendChild(b);});
+ document.getElementById("modalBack").classList.add("show");
+}
+function closeModal(){document.getElementById("modalBack").classList.remove("show");}
+function openTable(id){
+ const t=state.tables[id-1];selectedTable=id;
+ if(!t.occupied){
+  showModal("Seat guests · Table "+id,`<div class="formrow"><label>Number of guests (1–4)</label><input id="guestInput" type="number" min="1" max="4" value="2"></div><div class="formrow"><label>Assigned service employee</label><select id="employeeInput">${staff.filter(s=>s.role==="Service Staff").map(s=>`<option>${escapeHtml(s.name)}</option>`).join("")}</select></div>`,[
+   {label:"Cancel",className:"secondary",action:closeModal},
+   {label:"Open Table",action:()=>{const g=Number(document.getElementById("guestInput").value);if(!Number.isInteger(g)||g<1||g>4){alert("Please enter 1 to 4 guests.");return;}t.occupied=true;t.guests=g;t.employee=document.getElementById("employeeInput").value;t.orders=[];t.openedAt=Date.now();save();closeModal();render();}}
+  ]);
+ }else{
+  const orderOptions=menu.map(m=>`<option>${escapeHtml(m)}</option>`).join("");
+  showModal("Table "+id+" · Service",`<p style="font-size:13px;color:#81777a">${t.guests} guest(s) · Assigned to ${escapeHtml(t.employee)} · Opened ${fmtTime(t.openedAt)} · ${elapsed(t.openedAt)} minutes</p>
+   <div class="formrow"><label>Add menu item to order</label><select id="menuInput">${orderOptions}</select></div>
+   <div class="order-list">${t.orders.length?t.orders.map(o=>`<span class="order-chip">${escapeHtml(o)}</span>`).join(""):'<span class="sub">No order items yet.</span>'}</div>`,[
+    {label:"Close",className:"secondary",action:closeModal},
+    {label:"Add Order Item",className:"gold",action:()=>{t.orders.push(document.getElementById("menuInput").value);save();closeModal();render();openTable(id);}},
+    {label:"Complete & Free Table",className:"danger",action:()=>{const mins=elapsed(t.openedAt);state.completed.push({table:id,employee:t.employee,minutes:mins,closedAt:Date.now()});state.turns++;Object.assign(t,{occupied:false,guests:0,employee:"",orders:[],openedAt:null});save();closeModal();render();}}
+   ]);
+ }
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));}));
+document.getElementById("resetDemo").addEventListener("click",()=>{if(confirm("Reset all demo tables, orders and statistics?")){state=freshState();save();render();}});
+document.getElementById("modalBack").addEventListener("click",e=>{if(e.target.id==="modalBack")closeModal();});
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+render();
+</script>
+</body>
+</html>
